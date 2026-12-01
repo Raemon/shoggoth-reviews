@@ -42,6 +42,8 @@
   --color-add-bg: var(--add-bg);
   --color-add-emph: var(--add-emph);
   --color-add-ink: var(--add-ink);
+  --color-del-gutter: var(--del-gutter);
+  --color-add-gutter: var(--add-gutter);
 
   --animate-sparkle: sparkle 1.4s ease-in-out infinite;
 
@@ -106,6 +108,8 @@
   --add-bg: #e4f4e6;
   --add-emph: #b9e3c0;
   --add-ink: #14591f;
+  --del-gutter: #f4c9cd;
+  --add-gutter: #bfe5c6;
 
 
   --shadow-card: 0 0 0 1px rgba(10, 14, 20, 0.12), 0 8px 28px rgba(10, 14, 20, 0.24);
@@ -152,6 +156,10 @@
     --add-bg: #1d2f20;
     --add-emph: #2f5636;
     --add-ink: #8ee29a;
+  --del-gutter: #4f2a26;
+  --add-gutter: #284a2e;
+    --del-gutter: #4f2a26;
+    --add-gutter: #284a2e;
 
 
     --shadow-card: 0 0 0 1px rgba(248, 244, 236, 0.14), 0 12px 34px rgba(0, 0, 0, 0.8);
@@ -245,6 +253,8 @@
   --add-bg: #1d2f20;
   --add-emph: #2f5636;
   --add-ink: #8ee29a;
+  --del-gutter: #4f2a26;
+  --add-gutter: #284a2e;
 
 
   --shadow-card: 0 0 0 1px rgba(248, 244, 236, 0.14), 0 12px 34px rgba(0, 0, 0, 0.8);

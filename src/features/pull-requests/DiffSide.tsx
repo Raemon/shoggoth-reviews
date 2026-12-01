@@ -379,11 +379,15 @@ function toggles(anchor: CollapseAnchor) {
 function rowTones(line: DiffLine, collapsed: boolean): { row: string; gutter: string } {
   const folded = collapsed ? 'row-folded' : '';
   if (line.kind !== 'change') return { row: `${line.touched ? TOUCHED_MARK : ''} ${folded}`, gutter: '' };
-  return { row: `${faintBackground(line.side)} ${changeInk(line.side)} ${folded}`, gutter: changeBackground(line.side) };
+  return { row: `${faintBackground(line.side)} ${changeInk(line.side)} ${folded}`, gutter: changeGutter(line.side) };
 }
 
 function faintBackground(side: 'left' | 'right'): string {
-  return side === 'left' ? 'bg-del-bg/40' : 'bg-add-bg/40';
+  return side === 'left' ? 'bg-del-bg/80' : 'bg-add-bg/80';
+}
+
+function changeGutter(side: 'left' | 'right'): string {
+  return side === 'left' ? 'bg-del-gutter' : 'bg-add-gutter';
 }
 
 interface RoleGroup {
@@ -469,7 +473,7 @@ function GutterCell({
       {onDraft && <DraftThreadButton onDraft={onDraft} short={short} />}
       <span className="min-w-0 flex-1 text-right">{line}</span>
       {/* flex, not inline: an inline-block button leaves a baseline gap that unsettles a wrapped row. */}
-      <span className="flex w-4 shrink-0 justify-center">{anchor && <CollapseChevron anchor={anchor} short={short} />}</span>
+      <span className="flex w-4 shrink-0 justify-center">{anchor && <CollapseChevron anchor={anchor} short={short} toned={Boolean(tone)} />}</span>
     </span>
   );
 }
@@ -490,13 +494,13 @@ function DraftThreadButton({ onDraft, short }: { onDraft: () => void; short: boo
   );
 }
 
-function CollapseChevron({ anchor, short }: { anchor: CollapseAnchor; short: boolean }) {
+function CollapseChevron({ anchor, short, toned }: { anchor: CollapseAnchor; short: boolean; toned: boolean }) {
   return (
     <button
       type="button"
       onClick={toggles(anchor)}
       aria-label={anchor.collapsed ? 'Expand code block' : 'Collapse code block'}
-      className={`${short ? 'h-[7.5px] leading-[7.5px]' : 'h-[15px] leading-[15px]'} w-4 shrink-0 text-[13px] text-ink-dim hover:text-ink ${
+      className={`${short ? 'h-[7.5px] leading-[7.5px]' : 'h-[15px] leading-[15px]'} w-4 shrink-0 text-[13px] ${toned ? 'text-current' : 'text-ink-dim hover:text-ink'} ${
         anchor.collapsed ? '' : 'opacity-40 group-hover:opacity-100'
       }`}
     >
