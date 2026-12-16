@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { DiffPanes } from './DiffPanes';
 import { isImagePath } from './imageFiles';
 import { fileTextPath } from './pullPaths';
@@ -16,19 +16,26 @@ export function RepoFileReader({
   repo,
   refName,
   path,
+  onMissing,
 }: {
   owner: string;
   repo: string;
   refName: string;
   path: string;
+  onMissing?: () => void;
 }) {
   const ready = useStoreReady();
   const token = useGithubToken();
   const wantsText = !isImagePath(path);
   const route = wantsText ? fileTextPath(owner, repo, refName, path) : null;
-  const { data, error, reload } = useCachedJson<FileText>(route, token, ready);
+  const { data, error, errorStatus, reload } = useCachedJson<FileText>(route, token, ready);
+  const missing = errorStatus === 404 && onMissing !== undefined;
+  useEffect(() => {
+    if (missing) onMissing?.();
+  }, [missing, onMissing]);
   const fileSet = useMemo(() => readableFileSet(refName, path, wantsText, data), [refName, path, wantsText, data]);
 
+  if (missing) return null;
   if (error) return <PaneStatusLine tone="error" className="flex-1" onRetry={reload}>{error}</PaneStatusLine>;
   if (wantsText && data?.text === null) return <PaneStatusLine tone="dim" className="flex-1">File too large to show.</PaneStatusLine>;
   return (

@@ -17,6 +17,7 @@ import type { CollapseAnchor } from './useCodeCollapse';
 import type { CodePointer } from './useDefinitionPointer';
 import type { SideTokens } from './useDiffSideHighlight';
 import { COLLAPSED_ROW_GAP, collapsedRowGap, lineHeight, type RowHeights, type WrappedHeights } from './diffMetrics';
+import { FOCUS_LINE_ATTR } from './focusLine';
 import { ROW_ATTR } from './litRow';
 import { SegmentSpan } from './SegmentSpan';
 import { SEMIBLANK_CODE } from './semiblankLines';
@@ -35,6 +36,7 @@ const FOLDING_GUTTER = 'cursor-pointer hover:text-ink';
 const TONED_GUTTER = 'self-stretch group-hover:row-shade group-[.diff-line-lit]:row-lit';
 const DRAFT_BTN =
   'absolute left-0 flex w-[11px] items-center justify-center rounded-sm bg-btn text-[10px] leading-none text-ink-dim opacity-0 hover:bg-btn-hover hover:text-ink focus-visible:opacity-100 group-hover:opacity-100';
+const FOCUSED_ROW = 'bg-accent/15 shadow-[inset_2px_0_0_var(--accent)]';
 const TOUCHED_MARK = 'bg-add-bg/60 shadow-[inset_2px_0_0_var(--add-emph)]';
 const STICKY_CHIP = 'sticky right-0 shrink-0 rounded bg-procgen px-1 hover:bg-btn-hover hover:text-ink';
 const EDIT_BTN = `${STICKY_CHIP} uppercase tracking-[0.14em]`;
@@ -76,6 +78,7 @@ export interface SideProps {
   onMeasured: (heights: WrappedHeights) => void;
   onUntruncate?: (run: number) => void;
   draftThreadAt?: (line: number, side: 'left' | 'right') => (() => void) | null;
+  focusRow?: number;
 }
 
 export function DiffSide(props: SideProps) {
@@ -160,6 +163,7 @@ function DiffLines({
   heights,
   onUntruncate,
   draftThreadAt,
+  focusRow,
   dim,
   longestPrefix,
 }: SideProps & { from: number; to: number; dim: boolean; longestPrefix: number | null }) {
@@ -194,6 +198,7 @@ function DiffLines({
                 pointer={pointer}
                 onUntruncate={onUntruncate}
                 onDraft={draftStarter(rows, line, draftThreadAt)}
+                focused={line.row === focusRow}
               />
               {gap > 0 && <div style={{ height: COLLAPSED_ROW_GAP }} aria-hidden />}
               {spacerLine === index && <div style={{ height: spacer?.height }} />}
@@ -268,6 +273,7 @@ function DiffLineView({
   pointer,
   onUntruncate,
   onDraft,
+  focused,
 }: {
   line: DiffLine;
   labels: boolean;
@@ -287,6 +293,7 @@ function DiffLineView({
   pointer?: CodePointer;
   onUntruncate?: (run: number) => void;
   onDraft?: () => void;
+  focused: boolean;
 }) {
   const { cell, side } = line;
   if (line.kind === 'truncated') {
@@ -310,8 +317,8 @@ function DiffLineView({
   const tones = rowTones(line, collapsed);
   return (
     <div
-      {...{ [ROW_ATTR]: line.row }}
-      className={`group ${row} ${tones.row} hover:row-shade ${rowCursor(collapsed, openable)}`}
+      {...{ [ROW_ATTR]: line.row, [FOCUS_LINE_ATTR]: focused || undefined }}
+      className={`group ${row} ${tones.row} ${focused ? FOCUSED_ROW : ''} hover:row-shade ${rowCursor(collapsed, openable)}`}
       style={sized}
       onClick={rowClick(collapsed ? anchor : null, openable ? onEdit : undefined)}
     >

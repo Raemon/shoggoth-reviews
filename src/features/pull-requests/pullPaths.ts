@@ -156,6 +156,10 @@ export function branchRoute(owner: string, repo: string, branch: string): string
   return `${repoRoute(owner, repo)}/branch/${encodePath(branch)}`;
 }
 
+export function blobRoute(owner: string, repo: string, refAndPath: string): string {
+  return `${repoRoute(owner, repo)}/blob/${encodePath(refAndPath)}`;
+}
+
 export function branchListingRoute(owner: string, repo: string, branch: { name: string; isDefault: boolean }): string {
   return branch.isDefault ? repoRoute(owner, repo) : branchRoute(owner, repo, branch.name);
 }

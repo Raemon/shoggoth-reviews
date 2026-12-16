@@ -1,5 +1,5 @@
 import { repoRoute } from '@/features/codebases/repoPaths';
-import { branchRoute, commitRoute, pullRoute } from '@/features/pull-requests/pullPaths';
+import { blobRoute, branchRoute, commitRoute, pullRoute } from '@/features/pull-requests/pullPaths';
 import { PULL_NUMBER_PATTERN } from '@/features/pull-requests/routeParams';
 import { LOGIN_PATTERN, REPO_NAME_PATTERN } from './sourceTypes';
 
@@ -20,6 +20,7 @@ function viewRoute(owner: string, repo: string, kind: string | undefined, rest: 
   if (kind === 'pull' && PULL_NUMBER_PATTERN.test(rest[0] ?? '')) return pullRoute(owner, repo, Number(rest[0]));
   if (kind === 'tree' && target) return branchRoute(owner, repo, target);
   if (kind === 'compare' && target) return compareRoute(owner, repo, target);
+  if (kind === 'blob' && rest.length > 1) return blobRoute(owner, repo, target);
   if (kind === 'commit' && rest[0]) return commitRoute(owner, repo, rest[0]);
   return null;
 }
