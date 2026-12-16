@@ -35,11 +35,12 @@ export function useCodeCollapse(
   filename: string,
   threads: ReviewThread[],
   edit: EditableBlock | null,
+  focusRow: number,
 ): CodeCollapse {
   const heuristic = useMemo(() => collapseRegions(rows, contiguous, filename), [rows, contiguous, filename]);
   const parsed = useTreeRegions(rows, contiguous, filename);
   const regions = parsed ?? heuristic;
-  const threadRows = useMemo(() => threadRowIndexes(threads, rows), [threads, rows]);
+  const threadRows = useMemo(() => withFocusRow(threadRowIndexes(threads, rows), focusRow), [threads, rows, focusRow]);
   const commentRows = useMemo(() => commentRowIndexes(rows, filename, regions), [rows, filename, regions]);
   const command = useFoldCommand();
   const [overrides, setOverride] = useFoldOverrides(command.epoch);
@@ -100,6 +101,11 @@ interface ThreadRows {
 function threadRowIndexes(threads: ReviewThread[], rows: DiffRow[]): ThreadRows {
   const posted = threads.filter((thread) => !isDraftThread(thread));
   return { posted: rowIndexes(posted, rows), any: rowIndexes(threads, rows) };
+}
+
+function withFocusRow(threadRows: ThreadRows, focusRow: number): ThreadRows {
+  if (focusRow < 0) return threadRows;
+  return { ...threadRows, any: new Set([...threadRows.any, focusRow]) };
 }
 
 function rowIndexes(threads: ReviewThread[], rows: DiffRow[]): Set<number> {

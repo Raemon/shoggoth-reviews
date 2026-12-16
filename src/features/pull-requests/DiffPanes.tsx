@@ -11,6 +11,7 @@ import { DiffLayoutToggle } from './DiffLayoutToggle';
 import type { FolderHeading } from './fileTreeNodes';
 import { FolderHeadingBar } from './FolderHeading';
 import { EditTarget } from './editTarget';
+import { FOCUS_LINE_ATTR, useFocusLine, type FocusLine } from './focusLine';
 import { ImageThumbnailStrip } from './ImageThumbnailStrip';
 import { imageFilesOf, isImagePath } from './imageFiles';
 import type { ChangedFile, ChangedFileSet, PullRequestSummary } from './pullRequests';
@@ -78,16 +79,27 @@ export function DiffPanes({
     [scroller, files],
   );
 
+  const scrollWithin = (path: string, selector: string | null) => {
+    const section = sections.current.get(path);
+    if (!scroller || !section) return;
+    realigning.current?.();
+    animateScrollTop(scroller, scrollerOffset(scroller, section));
+    realigning.current = realignAfterDrawing(scroller, () => scrollTarget(sections.current.get(path), selector));
+  };
+
   useImperativeHandle(ref, () => ({
     scrollToFile(path: string, rootId?: number) {
-      const section = sections.current.get(path);
-      if (!scroller || !section) return;
-      realigning.current?.();
-      animateScrollTop(scroller, scrollerOffset(scroller, section));
-      realigning.current = realignAfterDrawing(scroller, () => scrollTarget(sections.current.get(path), rootId));
+      scrollWithin(path, rootId === undefined ? null : `[data-thread-root="${rootId}"]`);
     },
     toggleFile,
   }));
+  const focus = useFocusLine();
+  const scrolledFor = useRef<FocusLine | null>(null);
+  useEffect(() => {
+    if (!focus || !fileSet || !scroller || scrolledFor.current === focus) return;
+    scrolledFor.current = focus;
+    scrollWithin(focus.path, `[${FOCUS_LINE_ATTR}]`);
+  }, [focus, fileSet, scroller]);
 
   if (!fileSet) return <PaneStatusLine tone="dim" className="flex-1">Loading…</PaneStatusLine>;
   if (files.length === 0) return <PaneStatusLine tone="dim" className="flex-1">No files changed.</PaneStatusLine>;
@@ -180,10 +192,10 @@ function holdingInPlace(container: HTMLElement | null, anchor: Element | null, c
 }
 
 // A thread card mounts only once its file draws, so the target is re-read each realign.
-function scrollTarget(section: HTMLElement | undefined, rootId?: number): ScrollTarget | null {
+function scrollTarget(section: HTMLElement | undefined, selector: string | null): ScrollTarget | null {
   if (!section) return null;
-  const card = rootId === undefined ? null : section.querySelector<HTMLElement>(`[data-thread-root="${rootId}"]`);
-  return card ? { node: card, gap: headerHeight(section) } : { node: section, gap: 0 };
+  const node = selector === null ? null : section.querySelector<HTMLElement>(selector);
+  return node ? { node, gap: headerHeight(section) } : { node: section, gap: 0 };
 }
 
 // Flush to the top a card would sit under the sticky header, so it stops that far short.

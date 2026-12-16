@@ -25,6 +25,7 @@ import { rowOf } from './commentAnchors';
 import { useFileThreads } from './reviewThreadStore';
 import { withSemiblanks, type WholeRows } from './semiblankLines';
 import { splitDiff, type DiffRow } from './splitDiff';
+import { useFocusRow } from './focusLine';
 import { truncateFarRows, NO_TRUNCATION, type Truncation } from './truncateRows';
 import { useCodeCollapse } from './useCodeCollapse';
 import { useDefinitionPointer } from './useDefinitionPointer';
@@ -88,7 +89,8 @@ export function FileDiff({
     () => withDraftThread(fileThreads, draftAnchor, { owner, repo, number: pull?.number ?? null, path: file.filename }),
     [fileThreads, draftAnchor, owner, repo, pull, file.filename],
   );
-  const collapse = useCodeCollapse(rows, showingWholeFile, file.filename, threads, editBlock);
+  const focusRow = useFocusRow(file.filename, rows);
+  const collapse = useCodeCollapse(rows, showingWholeFile, file.filename, threads, editBlock, focusRow);
   const commentedRows = useMemo(() => new Set(threads.map((thread) => rowOf(thread, rows))), [threads, rows]);
   const alwaysDrawn = useMemo(() => rowsAlwaysDrawn(commentedRows, editBlock), [commentedRows, editBlock]);
   const [truncation, untruncate] = useRowTruncation(rows, collapse.hidden, alwaysDrawn, showingWholeFile);
@@ -118,6 +120,7 @@ export function FileDiff({
     heights: rowHeights,
     onUntruncate: untruncate,
     draftThreadAt,
+    focusRow,
   };
   const bounds = { hidden: undrawn, stopAtBlankLines: showingWholeFile };
   const editing = {
