@@ -11,7 +11,7 @@ import { DiffLayoutToggle } from './DiffLayoutToggle';
 import type { FolderHeading } from './fileTreeNodes';
 import { FolderHeadingBar } from './FolderHeading';
 import { EditTarget } from './editTarget';
-import { FOCUS_LINE_ATTR, useFocusLine } from './focusLine';
+import { FOCUS_LINE_ATTR, useFocusLine, type FocusLine } from './focusLine';
 import { ImageThumbnailStrip } from './ImageThumbnailStrip';
 import { imageFilesOf, isImagePath } from './imageFiles';
 import type { ChangedFile, ChangedFileSet, PullRequestSummary } from './pullRequests';
@@ -94,8 +94,11 @@ export function DiffPanes({
     toggleFile,
   }));
   const focus = useFocusLine();
+  const scrolledFor = useRef<FocusLine | null>(null);
   useEffect(() => {
-    if (focus && fileSet) scrollWithin(focus.path, `[${FOCUS_LINE_ATTR}]`);
+    if (!focus || !fileSet || !scroller || scrolledFor.current === focus) return;
+    scrolledFor.current = focus;
+    scrollWithin(focus.path, `[${FOCUS_LINE_ATTR}]`);
   }, [focus, fileSet, scroller]);
 
   if (!fileSet) return <PaneStatusLine tone="dim" className="flex-1">Loading…</PaneStatusLine>;
